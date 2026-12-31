@@ -11,6 +11,7 @@ RepoAtlas is a local dashboard for exploring a Git repository. It shows commit a
 - Recent commit feed
 - JSON report export via the CLI
 - Local HTTP server bound to `127.0.0.1`
+- GitHub Actions test matrix for Python 3.10 and 3.13
 
 ## Quick start
 
