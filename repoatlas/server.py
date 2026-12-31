@@ -1,6 +1,5 @@
 """Loopback-only dashboard server."""
 
-from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
 import json

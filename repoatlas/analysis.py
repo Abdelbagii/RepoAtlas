@@ -23,6 +23,13 @@ def _text(value: bytes) -> str:
     return value.decode("utf-8", "replace")
 
 
+def _has_branch(root: Path) -> bool:
+    return subprocess.run(
+        ["git", "-C", str(root), "symbolic-ref", "--quiet", "HEAD"],
+        capture_output=True,
+    ).returncode == 0
+
+
 def human_bytes(size: int) -> str:
     value = float(size)
     for unit in ("B", "KB", "MB", "GB", "TB"):
@@ -36,10 +43,11 @@ def analyze(path: Path, limit: int = 500) -> dict:
     if limit < 1:
         raise ValueError("limit must be positive")
     root = Path(_text(_git(path, "rev-parse", "--show-toplevel")).strip())
-    branch = _text(_git(root, "rev-parse", "--abbrev-ref", "HEAD")).strip()
+    branch = _text(_git(root, "symbolic-ref", "--quiet", "--short", "HEAD")).strip() if _has_branch(root) else "HEAD"
     name = root.name
 
-    raw_commits = _text(_git(root, "log", f"-n{limit}", "--date=short", "--format=%H%x1f%an%x1f%ad%x1f%s"))
+    has_commits = subprocess.run(["git", "-C", str(root), "rev-parse", "--verify", "HEAD"], capture_output=True).returncode == 0
+    raw_commits = _text(_git(root, "log", f"-n{limit}", "--date=short", "--format=%H%x1f%an%x1f%ad%x1f%s")) if has_commits else ""
     commits = []
     for line in raw_commits.splitlines():
         parts = line.split("\x1f", 3)
@@ -80,7 +88,7 @@ def analyze(path: Path, limit: int = 500) -> dict:
     files.sort(key=lambda item: item["path"].lower())
 
     # --numstat reports lines added and removed per path; binary files use '-'.
-    history = _text(_git(root, "log", f"-n{limit}", "--numstat", "--format=COMMIT:%H"))
+    history = _text(_git(root, "log", f"-n{limit}", "--numstat", "--format=COMMIT:%H")) if has_commits else ""
     hotspots = defaultdict(lambda: {"commits": 0, "added": 0, "removed": 0})
     seen = set()
     for line in history.splitlines():

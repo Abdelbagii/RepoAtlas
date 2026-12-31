@@ -37,6 +37,15 @@ class AnalysisTests(unittest.TestCase):
             with self.assertRaises(GitError):
                 analyze(Path(folder))
 
+    def test_empty_repository(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            self.git(root, "init", "-q")
+            report = analyze(root)
+            self.assertEqual(report["analyzed_commits"], 0)
+            self.assertEqual(report["files"], [])
+            self.assertEqual(report["activity"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
