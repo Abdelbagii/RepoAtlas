@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "repoatlas"
+version = "0.1.0"
+description = "Local Git repository analytics dashboard"
+readme = "README.md"
+requires-python = ">=3.10"
+
+[project.scripts]
+repoatlas = "repoatlas.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["repoatlas*"]
+
+[tool.setuptools.package-data]
+repoatlas = ["static/*"]
